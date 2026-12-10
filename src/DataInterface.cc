@@ -428,28 +428,6 @@ void DataInterface::AddComboHits(REX::REveManager *&eveMng,
                       if(strawline->GetSize() != 0) scene->AddElement(strawline);
                     }
                 }
-                // B. Add Error Bar (REveLine) Optional
-                if(AddErrorBar_){
-                    auto const& p = hit.pos();
-                    auto w = hit.uDir();
-                    auto const& s = hit.wireRes(); // Wire resolution (length of error bar half-segment)
-                    // Calculate endpoints of the error bar along the perpendicular direction (w = uDir)
-                    double x1 = (p.x()+s*w.x());
-                    double x2 = (p.x()-s*w.x());
-                    double z1 = (p.z()+s*w.z());
-                    double z2 = (p.z()-s*w.z());
-                    double y1 = (p.y()+s*w.y());
-                    double y2 = (p.y()-s*w.y());
-                    // Add a detailed error bar label
-                    std::string errorbar_label = Form("ComboHit Error Bar \n Hit Time: %.2f ns \n Wire Res (half-length): %.2f mm \n Error Bar Endpoints (mm): \n P1 (%.2f, %.2f, %.2f) \n P2 (%.2f, %.2f, %.2f)",
-                                                      hit.time(), s, x1, y1, z1, x2, y2, z2);
-                    auto error = new REX::REveLine(errorbar_label.c_str(), errorbar_label.c_str(), 2);
-                    error->SetPoint(0, pointmmTocm(x1), pointmmTocm(y1), pointmmTocm(z1));
-                    error->SetNextPoint(pointmmTocm(x2), pointmmTocm(y2), pointmmTocm(z2));
-                    error->SetLineColor(kBlack);
-                    error->SetLineWidth(1);
-                    master_compound->AddElement(error);
-                }
                 // C. Draw ComboHit Position (REvePointSet)
                 CLHEP::Hep3Vector HitPos(pointmmTocm(hit.pos().x()), pointmmTocm(hit.pos().y()), pointmmTocm(hit.pos().z()));
                 std::string chtitle = Form("ComboHits tag = %s \n Pos = (%.2f, %.2f, %.2f) mm \n Time = %.2f ns \n E = %.2f MeV",
@@ -458,10 +436,33 @@ void DataInterface::AddComboHits(REX::REveManager *&eveMng,
                 auto ps1 = new REX::REvePointSet(chtitle.c_str(), chtitle.c_str(), 0);
                 if (!hit.flag().hasAnyProperty(StrawHitFlagDetail::bkg)){
                   ps1->SetNextPoint(HitPos.x(), HitPos.y() , HitPos.z());
-                  ps1->SetMarkerColor(hit_color); // Time-based color
+                  ps1->SetMarkerColor(hit_color);
                   ps1->SetMarkerStyle(DataInterface::mstyle);
                   ps1->SetMarkerSize(DataInterface::msize);
                   master_compound->AddElement(ps1);
+
+                  // B. Add Error Bar (REveLine) Optional - only for non-background hits
+                  if(AddErrorBar_){
+                      auto const& p = hit.pos();
+                      auto w = hit.uDir();
+                      auto const& s = hit.wireRes(); // Wire resolution (length of error bar half-segment)
+                      // Calculate endpoints of the error bar along the perpendicular direction (w = uDir)
+                      double x1 = (p.x()+s*w.x());
+                      double x2 = (p.x()-s*w.x());
+                      double z1 = (p.z()+s*w.z());
+                      double z2 = (p.z()-s*w.z());
+                      double y1 = (p.y()+s*w.y());
+                      double y2 = (p.y()-s*w.y());
+                      // Add a detailed error bar label
+                      std::string errorbar_label = Form("ComboHit Error Bar \n Hit Time: %.2f ns \n Wire Res (half-length): %.2f mm \n Error Bar Endpoints (mm): \n P1 (%.2f, %.2f, %.2f) \n P2 (%.2f, %.2f, %.2f)",
+                                                        hit.time(), s, x1, y1, z1, x2, y2, z2);
+                      auto error = new REX::REveLine(errorbar_label.c_str(), errorbar_label.c_str(), 2);
+                      error->SetPoint(0, pointmmTocm(x1), pointmmTocm(y1), pointmmTocm(z1));
+                      error->SetNextPoint(pointmmTocm(x2), pointmmTocm(y2), pointmmTocm(z2));
+                      error->SetLineColor(kBlack);
+                      error->SetLineWidth(1);
+                      master_compound->AddElement(error);
+                  }
                 }
                 else{
                   ps2->SetNextPoint(HitPos.x(), HitPos.y() , HitPos.z());
