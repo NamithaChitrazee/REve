@@ -386,14 +386,13 @@ void DataInterface::AddComboHits(REX::REveManager *&eveMng,
             auto master_compound = new REX::REveCompound(master_name.c_str(), master_name.c_str(), true);
             master_compound->SetRnrSelf(false); // Only render children (hits/errors)
 
-            std::string bkghit  = "FlgBkgHit";
-            auto ps2 = new REX::REvePointSet(bkghit, bkghit,0);
             mu2e::GeomHandle<mu2e::Tracker> tracker;
             // Loop over hits
             for(unsigned int i = 0; i < chcol->size(); i++){
                 mu2e::ComboHit const &hit = (*chcol)[i];
-                // Set ComboHit color to blue
-                Color_t hit_color = kBlue;
+                bool is_bkg = hit.flag().hasAnyProperty(StrawHitFlagDetail::bkg);
+                Color_t hit_color = is_bkg ? kRed : kBlue;
+
                 // A. Display Hit Straws (Separate element, added directly to scene for broad context)
                 if(strawdisplay){
                     StrawId sid = hit._sid;
@@ -428,50 +427,42 @@ void DataInterface::AddComboHits(REX::REveManager *&eveMng,
                       if(strawline->GetSize() != 0) scene->AddElement(strawline);
                     }
                 }
+
                 // C. Draw ComboHit Position (REvePointSet)
                 CLHEP::Hep3Vector HitPos(pointmmTocm(hit.pos().x()), pointmmTocm(hit.pos().y()), pointmmTocm(hit.pos().z()));
-                std::string chtitle = Form("ComboHits tag = %s \n Pos = (%.2f, %.2f, %.2f) mm \n Time = %.2f ns \n E = %.2f MeV",
+                std::string chtitle = Form("ComboHits tag = InputTag: label = '%s', instance = '' \n Pos = (%.2f, %.2f, %.2f) mm \n Time = %.2f ns \n E = %.2f MeV",
                                            names[j].c_str(), hit.pos().x(), hit.pos().y(), hit.pos().z(), hit.time(), hit.energyDep());
 
                 auto ps1 = new REX::REvePointSet(chtitle.c_str(), chtitle.c_str(), 0);
-                if (!hit.flag().hasAnyProperty(StrawHitFlagDetail::bkg)){
-                  ps1->SetNextPoint(HitPos.x(), HitPos.y() , HitPos.z());
-                  ps1->SetMarkerColor(hit_color);
-                  ps1->SetMarkerStyle(DataInterface::mstyle);
-                  ps1->SetMarkerSize(DataInterface::msize);
-                  master_compound->AddElement(ps1);
+                ps1->SetNextPoint(HitPos.x(), HitPos.y(), HitPos.z());
+                ps1->SetMarkerColor(hit_color);
+                ps1->SetMarkerStyle(DataInterface::mstyle);
+                ps1->SetMarkerSize(DataInterface::msize);
+                master_compound->AddElement(ps1);
 
-                  // B. Add Error Bar (REveLine) Optional - only for non-background hits
-                  if(AddErrorBar_){
-                      auto const& p = hit.pos();
-                      auto w = hit.uDir();
-                      auto const& s = hit.wireRes(); // Wire resolution (length of error bar half-segment)
-                      // Calculate endpoints of the error bar along the perpendicular direction (w = uDir)
-                      double x1 = (p.x()+s*w.x());
-                      double x2 = (p.x()-s*w.x());
-                      double z1 = (p.z()+s*w.z());
-                      double z2 = (p.z()-s*w.z());
-                      double y1 = (p.y()+s*w.y());
-                      double y2 = (p.y()-s*w.y());
-                      // Add a detailed error bar label
-                      std::string errorbar_label = Form("ComboHit Error Bar \n Hit Time: %.2f ns \n Wire Res (half-length): %.2f mm \n Error Bar Endpoints (mm): \n P1 (%.2f, %.2f, %.2f) \n P2 (%.2f, %.2f, %.2f)",
-                                                        hit.time(), s, x1, y1, z1, x2, y2, z2);
-                      auto error = new REX::REveLine(errorbar_label.c_str(), errorbar_label.c_str(), 2);
-                      error->SetPoint(0, pointmmTocm(x1), pointmmTocm(y1), pointmmTocm(z1));
-                      error->SetNextPoint(pointmmTocm(x2), pointmmTocm(y2), pointmmTocm(z2));
-                      error->SetLineColor(kBlack);
-                      error->SetLineWidth(1);
-                      master_compound->AddElement(error);
-                  }
-                }
-                else{
-                  ps2->SetNextPoint(HitPos.x(), HitPos.y() , HitPos.z());
-                  ps2->SetMarkerColor(kRed);
+                // B. Add Error Bar (REveLine) Optional - for both background and non-background hits
+                if(AddErrorBar_){
+                    auto const& p = hit.pos();
+                    auto w = hit.uDir();
+                    auto const& s = hit.wireRes(); // Wire resolution (length of error bar half-segment)
+                    // Calculate endpoints of the error bar along the perpendicular direction (w = uDir)
+                    double x1 = (p.x()+s*w.x());
+                    double x2 = (p.x()-s*w.x());
+                    double z1 = (p.z()+s*w.z());
+                    double z2 = (p.z()-s*w.z());
+                    double y1 = (p.y()+s*w.y());
+                    double y2 = (p.y()-s*w.y());
+                    // Add a detailed error bar label
+                    std::string errorbar_label = Form("ComboHit Error Bar \n Hit Time: %.2f ns \n Wire Res (half-length): %.2f mm \n Error Bar Endpoints (mm): \n P1 (%.2f, %.2f, %.2f) \n P2 (%.2f, %.2f, %.2f)",
+                                                      hit.time(), s, x1, y1, z1, x2, y2, z2);
+                    auto error = new REX::REveLine(errorbar_label.c_str(), errorbar_label.c_str(), 2);
+                    error->SetPoint(0, pointmmTocm(x1), pointmmTocm(y1), pointmmTocm(z1));
+                    error->SetNextPoint(pointmmTocm(x2), pointmmTocm(y2), pointmmTocm(z2));
+                    error->SetLineColor(kBlack);
+                    error->SetLineWidth(1);
+                    master_compound->AddElement(error);
                 }
             }
-            ps2->SetMarkerStyle(DataInterface::mstyle);
-            ps2->SetMarkerSize(DataInterface::msize);
-            if(ps2->GetSize() !=0) scene->AddElement(ps2);
             // Add the Master Compound to the Scene
             scene->AddElement(master_compound);
         }
