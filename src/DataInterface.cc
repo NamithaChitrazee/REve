@@ -314,8 +314,9 @@ void DataInterface::AddBkgClusters(REX::REveManager *&eveMng, std::tuple<std::ve
       // Loop over hits
       for(unsigned int i=0; i< bccol->size(); i++){
         mu2e::BkgCluster const  &bkgcluster= (*bccol)[i];
-        std::string bchtitle = "BkgClusterHits";
-        auto ps2 = new REX::REvePointSet(bchtitle, bchtitle,0);
+        std::string bchtitle = Form("BkgCluster %d \n Cluster Pos = (%.2f, %.2f, %.2f) mm",
+                                    i, bkgcluster.pos().x(), bkgcluster.pos().y(), bkgcluster.pos().z());
+        auto ps2 = new REX::REvePointSet(bchtitle.c_str(), bchtitle.c_str(),0);
         for (size_t j = 0; j < bkgcluster.hitposition().size(); ++j) {
           auto const& p = bkgcluster.hitposition()[j];
           ps2->SetNextPoint(pointmmTocm(p.x()), pointmmTocm(p.y()) , pointmmTocm(p.z()));
