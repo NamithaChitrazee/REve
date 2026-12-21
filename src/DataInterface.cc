@@ -306,32 +306,63 @@ void DataInterface::AddBkgClusters(REX::REveManager *&eveMng, std::tuple<std::ve
   std::vector<const BkgClusterCollection*> bkgcluster_list = std::get<1>(bkgcluster_tuple);
   // std::vector<std::string> names = std::get<0>(bkgcluster_tuple);
   std::cout<<"BkgClusterCollection size = "<<bkgcluster_list.size()<<std::endl;
-  int colour = 6; //Magenta
+
+  // Primary colors cycle: Red, Blue, Green
+  const Color_t primaryColors[] = {kRed, kBlue, kGreen+2};
+  const int numPrimaryColors = 3;
+
   auto bkgcluster_compound = new REX::REveCompound("BkgClusters", "BkgClusters", 1);
+  int globalClusterIndex = 0;
+
   for(unsigned int j = 0; j < bkgcluster_list.size(); j++){
     const BkgClusterCollection* bccol = bkgcluster_list[j];
     if(bccol->size() !=0 ){
       // Loop over hits
       for(unsigned int i=0; i< bccol->size(); i++){
         mu2e::BkgCluster const  &bkgcluster= (*bccol)[i];
-        std::string bchtitle = Form("BkgCluster %d \n Cluster Pos = (%.2f, %.2f, %.2f) mm",
-                                    i, bkgcluster.pos().x(), bkgcluster.pos().y(), bkgcluster.pos().z());
+
+        // Assign color from primary colors cycle
+        Color_t clusterColor = primaryColors[globalClusterIndex % numPrimaryColors];
+        globalClusterIndex++;
+
+        // Build label with timing info if available
+        std::string bchtitle;
+        if(bkgcluster.times().size() > 0) {
+          bchtitle = Form("BkgCluster %d \n Cluster Pos = (%.2f, %.2f, %.2f) mm \n Time = %.2f ns",
+                          i, bkgcluster.pos().x(), bkgcluster.pos().y(), bkgcluster.pos().z(),
+                          bkgcluster.times()[0]);
+        } else {
+          bchtitle = Form("BkgCluster %d \n Cluster Pos = (%.2f, %.2f, %.2f) mm",
+                          i, bkgcluster.pos().x(), bkgcluster.pos().y(), bkgcluster.pos().z());
+        }
+
         auto ps2 = new REX::REvePointSet(bchtitle.c_str(), bchtitle.c_str(),0);
-        for (size_t j = 0; j < bkgcluster.hitposition().size(); ++j) {
-          auto const& p = bkgcluster.hitposition()[j];
+        for (size_t k = 0; k < bkgcluster.hitposition().size(); ++k) {
+          auto const& p = bkgcluster.hitposition()[k];
           ps2->SetNextPoint(pointmmTocm(p.x()), pointmmTocm(p.y()) , pointmmTocm(p.z()));
         }
-        ps2->SetMarkerColor(i);
+        ps2->SetMarkerColor(clusterColor);
         ps2->SetMarkerStyle(DataInterface::mstyle);
         ps2->SetMarkerSize(DataInterface::msize);
         if(ps2->GetSize() !=0 ) scene->AddElement(ps2);
+
         CLHEP::Hep3Vector ClusterPos(pointmmTocm(bkgcluster.pos().x()), pointmmTocm(bkgcluster.pos().y()), pointmmTocm(bkgcluster.pos().z()));
-        std::string bctitle = Form("BkgCluster %d \n Pos = (%.2f, %.2f, %.2f) mm \n Hit Size = %zu \n Keras Quality = %.3f",
-                                   i, bkgcluster.pos().x(), bkgcluster.pos().y(), bkgcluster.pos().z(),
-                                   bkgcluster.hits().size(), bkgcluster.getKerasQ());
+
+        // Build label with timing info if available
+        std::string bctitle;
+        if(bkgcluster.times().size() > 0) {
+          bctitle = Form("BkgCluster %d \n Pos = (%.2f, %.2f, %.2f) mm \n Hit Size = %zu \n Time = %.2f ns \n Keras Quality = %.3f",
+                         i, bkgcluster.pos().x(), bkgcluster.pos().y(), bkgcluster.pos().z(),
+                         bkgcluster.hits().size(), bkgcluster.times()[0], bkgcluster.getKerasQ());
+        } else {
+          bctitle = Form("BkgCluster %d \n Pos = (%.2f, %.2f, %.2f) mm \n Hit Size = %zu \n Keras Quality = %.3f",
+                         i, bkgcluster.pos().x(), bkgcluster.pos().y(), bkgcluster.pos().z(),
+                         bkgcluster.hits().size(), bkgcluster.getKerasQ());
+        }
+
         auto ps1 = new REX::REvePointSet(bctitle.c_str(), bctitle.c_str(), 1);
         ps1->SetNextPoint(ClusterPos.x(), ClusterPos.y(), ClusterPos.z());
-        ps1->SetMarkerColor(colour);
+        ps1->SetMarkerColor(clusterColor);
         ps1->SetMarkerStyle(DataInterface::mstyle);
         ps1->SetMarkerSize(DataInterface::msize);
         bkgcluster_compound->AddElement(ps1);
