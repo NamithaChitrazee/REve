@@ -325,17 +325,10 @@ void DataInterface::AddBkgClusters(REX::REveManager *&eveMng, std::tuple<std::ve
         Color_t clusterColor = primaryColors[globalClusterIndex % numPrimaryColors];
         globalClusterIndex++;
 
-        // Build label with timing info if available
-        std::string bchtitle;
-        if(bkgcluster.times().size() > 0) {
-          bchtitle = Form("BkgCluster %d \n Cluster Pos = (%.2f, %.2f, %.2f) mm \n Time = %.2f ns",
-                          i, bkgcluster.pos().x(), bkgcluster.pos().y(), bkgcluster.pos().z(),
-                          bkgcluster.times()[0]);
-        } else {
-          bchtitle = Form("BkgCluster %d \n Cluster Pos = (%.2f, %.2f, %.2f) mm",
-                          i, bkgcluster.pos().x(), bkgcluster.pos().y(), bkgcluster.pos().z());
-        }
-
+        // Build label with timing info
+        std::string bchtitle = Form("BkgCluster %d \n Cluster Pos = (%.2f, %.2f, %.2f) mm \n Time = %.2f ns",
+                                    i, bkgcluster.pos().x(), bkgcluster.pos().y(), bkgcluster.pos().z(),
+                                    bkgcluster.time());
         auto ps2 = new REX::REvePointSet(bchtitle.c_str(), bchtitle.c_str(),0);
         for (size_t k = 0; k < bkgcluster.hitposition().size(); ++k) {
           auto const& p = bkgcluster.hitposition()[k];
@@ -348,17 +341,10 @@ void DataInterface::AddBkgClusters(REX::REveManager *&eveMng, std::tuple<std::ve
 
         CLHEP::Hep3Vector ClusterPos(pointmmTocm(bkgcluster.pos().x()), pointmmTocm(bkgcluster.pos().y()), pointmmTocm(bkgcluster.pos().z()));
 
-        // Build label with timing info if available
-        std::string bctitle;
-        if(bkgcluster.times().size() > 0) {
-          bctitle = Form("BkgCluster %d \n Pos = (%.2f, %.2f, %.2f) mm \n Hit Size = %zu \n Time = %.2f ns \n Keras Quality = %.3f",
-                         i, bkgcluster.pos().x(), bkgcluster.pos().y(), bkgcluster.pos().z(),
-                         bkgcluster.hits().size(), bkgcluster.times()[0], bkgcluster.getKerasQ());
-        } else {
-          bctitle = Form("BkgCluster %d \n Pos = (%.2f, %.2f, %.2f) mm \n Hit Size = %zu \n Keras Quality = %.3f",
-                         i, bkgcluster.pos().x(), bkgcluster.pos().y(), bkgcluster.pos().z(),
-                         bkgcluster.hits().size(), bkgcluster.getKerasQ());
-        }
+        // Build label with timing info and energy deposition
+        std::string bctitle = Form("BkgCluster %d \n Pos = (%.2f, %.2f, %.2f) mm \n Hit Size = %zu \n Time = %.2f ns \n Energy = %.2f keV \n Keras Quality = %.3f",
+                                   i, bkgcluster.pos().x(), bkgcluster.pos().y(), bkgcluster.pos().z(),
+                                   bkgcluster.hits().size(), bkgcluster.time(), bkgcluster.edep()*1000.0, bkgcluster.getKerasQ());
 
         auto ps1 = new REX::REvePointSet(bctitle.c_str(), bctitle.c_str(), 1);
         ps1->SetNextPoint(ClusterPos.x(), ClusterPos.y(), ClusterPos.z());
