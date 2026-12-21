@@ -326,7 +326,7 @@ void DataInterface::AddBkgClusters(REX::REveManager *&eveMng, std::tuple<std::ve
         globalClusterIndex++;
 
         // Build label with timing info
-        std::string bchtitle = Form("BkgCluster %d \n Cluster Pos = (%.2f, %.2f, %.2f) mm \n Time = %.2f ns",
+        std::string bchtitle = Form("BkgCluster %d \n Cluster Pos = (%.2f, %.2f, %.2f) mm \n Cluster Corrected Time = %.2f ns",
                                     i, bkgcluster.pos().x(), bkgcluster.pos().y(), bkgcluster.pos().z(),
                                     bkgcluster.time());
         auto ps2 = new REX::REvePointSet(bchtitle.c_str(), bchtitle.c_str(),0);
@@ -342,7 +342,7 @@ void DataInterface::AddBkgClusters(REX::REveManager *&eveMng, std::tuple<std::ve
         CLHEP::Hep3Vector ClusterPos(pointmmTocm(bkgcluster.pos().x()), pointmmTocm(bkgcluster.pos().y()), pointmmTocm(bkgcluster.pos().z()));
 
         // Build label with timing info and energy deposition
-        std::string bctitle = Form("BkgCluster %d \n Pos = (%.2f, %.2f, %.2f) mm \n Hit Size = %zu \n Time = %.2f ns \n Energy = %.2f keV \n Keras Quality = %.3f",
+        std::string bctitle = Form("BkgCluster %d \n Pos = (%.2f, %.2f, %.2f) mm \n Hit Size = %zu \n Cluster Corrected Time = %.2f ns \n Energy = %.2f keV \n Keras Quality = %.3f",
                                    i, bkgcluster.pos().x(), bkgcluster.pos().y(), bkgcluster.pos().z(),
                                    bkgcluster.hits().size(), bkgcluster.time(), bkgcluster.edep()*1000.0, bkgcluster.getKerasQ());
 
@@ -371,7 +371,7 @@ void DataInterface::AddComboHits(REX::REveManager *&eveMng,
     std::vector<const ComboHitCollection*> combohit_list = std::get<1>(combohit_tuple);
     std::vector<std::string> names = std::get<0>(combohit_tuple);
 
-    // Find the Global Time Range (min/max time)
+    // Find the Global Time Range (min/max corrected time)
     double max_time = -1e6;
     double min_time = 1e6;
     bool found_hits = false;
@@ -380,7 +380,7 @@ void DataInterface::AddComboHits(REX::REveManager *&eveMng,
         if(chcol && !chcol->empty()){
             found_hits = true;
             for(const auto& hit : *chcol){
-                double time = hit.time();
+                double time = hit.correctedTime();
                 if(time > max_time) max_time = time;
                 if(time < min_time) min_time = time;
             }
@@ -448,8 +448,8 @@ void DataInterface::AddComboHits(REX::REveManager *&eveMng,
 
                 // C. Draw ComboHit Position (REvePointSet)
                 CLHEP::Hep3Vector HitPos(pointmmTocm(hit.pos().x()), pointmmTocm(hit.pos().y()), pointmmTocm(hit.pos().z()));
-                std::string chtitle = Form("ComboHits tag = InputTag: label = '%s', instance = '' \n Pos = (%.2f, %.2f, %.2f) mm \n Time = %.2f ns \n E = %.2f MeV",
-                                           names[j].c_str(), hit.pos().x(), hit.pos().y(), hit.pos().z(), hit.time(), hit.energyDep());
+                std::string chtitle = Form("ComboHits tag = InputTag: label = '%s', instance = '' \n Pos = (%.2f, %.2f, %.2f) mm \n Corrected Time = %.2f ns \n E = %.2f MeV",
+                                           names[j].c_str(), hit.pos().x(), hit.pos().y(), hit.pos().z(), hit.correctedTime(), hit.energyDep());
 
                 auto ps1 = new REX::REvePointSet(chtitle.c_str(), chtitle.c_str(), 0);
                 ps1->SetNextPoint(HitPos.x(), HitPos.y(), HitPos.z());
@@ -471,8 +471,8 @@ void DataInterface::AddComboHits(REX::REveManager *&eveMng,
                     double y1 = (p.y()+s*w.y());
                     double y2 = (p.y()-s*w.y());
                     // Add a detailed error bar label
-                    std::string errorbar_label = Form("ComboHit Error Bar \n Hit Time: %.2f ns \n Wire Res (half-length): %.2f mm \n Error Bar Endpoints (mm): \n P1 (%.2f, %.2f, %.2f) \n P2 (%.2f, %.2f, %.2f)",
-                                                      hit.time(), s, x1, y1, z1, x2, y2, z2);
+                    std::string errorbar_label = Form("ComboHit Error Bar \n Hit Corrected Time: %.2f ns \n Wire Res (half-length): %.2f mm \n Error Bar Endpoints (mm): \n P1 (%.2f, %.2f, %.2f) \n P2 (%.2f, %.2f, %.2f)",
+                                                      hit.correctedTime(), s, x1, y1, z1, x2, y2, z2);
                     auto error = new REX::REveLine(errorbar_label.c_str(), errorbar_label.c_str(), 2);
                     error->SetPoint(0, pointmmTocm(x1), pointmmTocm(y1), pointmmTocm(z1));
                     error->SetNextPoint(pointmmTocm(x2), pointmmTocm(y2), pointmmTocm(z2));
