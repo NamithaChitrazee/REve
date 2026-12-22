@@ -357,6 +357,32 @@ void DataInterface::AddBkgClusters(REX::REveManager *&eveMng, std::tuple<std::ve
   }
   if(bkgcluster_compound->NumChildren() != 0) scene->AddElement(bkgcluster_compound);
 }
+
+void DataInterface::PrintBkgClusterInfo(std::tuple<std::vector<std::string>, std::vector<const BkgClusterCollection*>> bkgcluster_tuple){
+  std::vector<const BkgClusterCollection*> bkgcluster_list = std::get<1>(bkgcluster_tuple);
+
+  for(unsigned int j = 0; j < bkgcluster_list.size(); j++){
+    const BkgClusterCollection* bccol = bkgcluster_list[j];
+    if(bccol->size() != 0){
+      for(unsigned int i = 0; i < bccol->size(); i++){
+        const mu2e::BkgCluster& bkgcluster = (*bccol)[i];
+
+        std::cout << "\n=== BkgCluster " << i << " ===" << std::endl;
+        std::cout << "  Cluster Pos = (" << std::fixed << std::setprecision(2)
+                  << bkgcluster.pos().x() << ", " << bkgcluster.pos().y() << ", "
+                  << bkgcluster.pos().z() << ") mm" << std::endl;
+        std::cout << "  Cluster Time = " << bkgcluster.time() << " ns" << std::endl;
+        std::cout << "  Hit Size = " << bkgcluster.hitposition().size() << std::endl;
+
+        for (size_t h = 0; h < bkgcluster.hitposition().size(); ++h) {
+          const auto& hitpos = bkgcluster.hitposition()[h];
+          std::cout << "    Hit " << h << ": Pos = (" << std::fixed << std::setprecision(2)
+                    << hitpos.x() << ", " << hitpos.y() << ", " << hitpos.z() << ") mm" << std::endl;
+        }
+      }
+    }
+  }
+}
 /*
  * Adds reconstructed ComboHits data products to the REve visualization scene.
  * Hits are visualized as points with optional error bars

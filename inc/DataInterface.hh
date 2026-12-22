@@ -58,6 +58,7 @@ namespace mu2e{
 
           inline constexpr double pointmmTocm(double mm){ return mm/10; };
           void AddBkgClusters(REX::REveManager *&eveMng, std::tuple<std::vector<std::string>, std::vector<const BkgClusterCollection*>> bkgcluster_tuple, REX::REveScene* &scene);
+          void PrintBkgClusterInfo(std::tuple<std::vector<std::string>, std::vector<const BkgClusterCollection*>> bkgcluster_tuple);
           void AddComboHits(REX::REveManager *&eveMng, std::tuple<std::vector<std::string>, std::vector<const ComboHitCollection*>> combohit_tuple, REX::REveScene* &scene, bool strawdisplay, bool AddErrBar);
       void AddTimeClusters(REX::REveManager *&eveMng, std::tuple<std::vector<std::string>, std::vector<const TimeClusterCollection*>> timecluster_tuple, std::tuple<std::vector<std::string>, std::vector<const ComboHitCollection*>> combohit_tuple, REX::REveScene* &scene);
           void AddCaloDigis(REX::REveManager *&eveMng, std::tuple<std::vector<std::string>, std::vector<const CaloDigiCollection*>> calodigi_tuple, REX::REveScene* &scene);

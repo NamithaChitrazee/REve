@@ -8,6 +8,7 @@
 #include "Offline/MCDataProducts/inc/SimParticle.hh"
 #include "Offline/RecoDataProducts/inc/KalSeed.hh"
 #include "Offline/RecoDataProducts/inc/CrvCoincidenceCluster.hh"
+#include "Offline/RecoDataProducts/inc/BkgCluster.hh"
 
 #include <iostream>
 #include <vector>
@@ -57,11 +58,18 @@ class PrintInfo : public ROOT::Experimental::REveElement
     std::tuple<std::vector<std::string>, std::vector<const mu2e::KalSeedPtrCollection*>> ftrack_tuple;
 
     // --- Data Storage for CrvCoincidenceClusterCollection (Reconstruction) ---
-    const mu2e::CrvCoincidenceClusterCollection* crvcoincol = 0; 
-    std::vector<const mu2e::CrvCoincidenceClusterCollection*> crvcoin_list; 
+    const mu2e::CrvCoincidenceClusterCollection* crvcoincol = 0;
+    std::vector<const mu2e::CrvCoincidenceClusterCollection*> crvcoin_list;
     std::vector<std::string> crvcoin_labels;
     // Primary storage: Tuple for all CRV Coincidence Cluster collections
     std::tuple<std::vector<std::string>, std::vector<const mu2e::CrvCoincidenceClusterCollection*>> fcrvcoin_tuple;
+
+    // --- Data Storage for BkgClusterCollection (Reconstruction) ---
+    const mu2e::BkgClusterCollection* bkgclustercol = 0;
+    std::vector<const mu2e::BkgClusterCollection*> bkgcluster_list;
+    std::vector<std::string> bkgcluster_labels;
+    // Primary storage: Tuple for all BkgCluster collections
+    std::tuple<std::vector<std::string>, std::vector<const mu2e::BkgClusterCollection*>> fbkgcluster_tuple;
 
     // --- Current Event Identifiers (Updated each event by Mu2eEventDisplay) ---
     int feventid{0};
@@ -89,6 +97,7 @@ class PrintInfo : public ROOT::Experimental::REveElement
     void PrintKalInfo();
     void PrintCaloInfo();
     void PrintCRVInfo();
+    void PrintBkgClusterInfo();
     };
 }
 

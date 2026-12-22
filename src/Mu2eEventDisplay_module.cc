@@ -563,6 +563,7 @@ void Mu2eEventDisplay::FillAnyCollection(const art::Event& evt, std::vector<std:
       fPrint->fcalocluster_tuple = data.calocluster_tuple;
       fPrint->fmctrack_tuple = data.mctrack_tuple;
       fPrint->ftrack_tuple = data.track_tuple;
+      fPrint->fbkgcluster_tuple = data.bkgcluster_tuple;
 
       fGui->StampObjProps();
 

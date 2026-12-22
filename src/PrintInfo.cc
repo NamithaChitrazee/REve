@@ -24,6 +24,7 @@ void PrintInfo::PrintRecoInfo(){
     PrintKalInfo();
     PrintCaloInfo();
     PrintCRVInfo();
+    PrintBkgClusterInfo();
 }
 
 void PrintInfo::PrintMCTrajInfo(){
@@ -346,16 +347,16 @@ void PrintInfo::PrintCRVInfo(){
     std::vector<std::string> names = std::get<0>(fcrvcoin_tuple);
 
     if(!crvcoin_list.empty()){
-        
+
         // Set up stream for consistent formatting (e.g., 3 decimal places)
         std::cout << std::fixed << std::setprecision(3);
-        
+
         // Loop over all CrvCoincidenceCluster collections
         for(unsigned int j = 0; j< crvcoin_list.size(); j++){
             const mu2e::CrvCoincidenceClusterCollection* crvcoincol = crvcoin_list[j];
-            
+
             if(crvcoincol && !crvcoincol->empty()){
-                
+
                 std::cout << "\n=============================================================================" << std::endl;
                 std::cout << "CRV COINCIDENCE INFORMATION | Collection: " << names[j] << " | Clusters: " << crvcoincol->size() << std::endl;
                 std::cout << "=============================================================================" << std::endl;
@@ -372,7 +373,7 @@ void PrintInfo::PrintCRVInfo(){
                 // Iterate over the coincidence clusters in the current collection
                 for(unsigned int i = 0; i < crvcoincol->size(); i++){
                     mu2e::CrvCoincidenceCluster const &cluster = (*crvcoincol)[i];
-                    
+
                     double avTime = cluster.GetAvgHitTime();
                     CLHEP::Hep3Vector avPos = cluster.GetAvgHitPos();
 
@@ -384,6 +385,51 @@ void PrintInfo::PrintCRVInfo(){
                               << std::endl;
                 }
                 std::cout << "=============================================================================" << std::endl;
+            }
+        }
+    }
+    // Restore default stream formatting
+    std::cout << std::scientific << std::setprecision(6);
+}
+
+void PrintInfo::PrintBkgClusterInfo(){
+    // Extract the vector of collection pointers and labels from the fbkgcluster_tuple.
+    std::vector<const mu2e::BkgClusterCollection*> bkgcluster_list = std::get<1>(fbkgcluster_tuple);
+    std::vector<std::string> names = std::get<0>(fbkgcluster_tuple);
+
+    if(!bkgcluster_list.empty()){
+
+        // Set up stream for consistent formatting (e.g., 3 decimal places)
+        std::cout << std::fixed << std::setprecision(3);
+
+        // Loop over all BkgCluster collections
+        for(unsigned int j = 0; j < bkgcluster_list.size(); j++){
+            const mu2e::BkgClusterCollection* bkgclustercol = bkgcluster_list[j];
+
+            if(bkgclustercol && !bkgclustercol->empty()){
+
+                std::cout << "\n=============================================================================" << std::endl;
+                std::cout << "BKG CLUSTER INFORMATION | Collection: " << names[j] << " | Clusters: " << bkgclustercol->size() << std::endl;
+                std::cout << "=============================================================================" << std::endl;
+
+                // Iterate over the clusters in the current collection
+                for(unsigned int i = 0; i < bkgclustercol->size(); i++){
+                    const mu2e::BkgCluster& cluster = (*bkgclustercol)[i];
+
+                    std::cout << "\nCluster " << i << ":" << std::endl;
+                    std::cout << "  Cluster Pos = (" << cluster.pos().x() << ", "
+                              << cluster.pos().y() << ", " << cluster.pos().z() << ") mm" << std::endl;
+                    std::cout << "  Cluster Time = " << cluster.time() << " ns" << std::endl;
+                    std::cout << "  Hit Count = " << cluster.hitposition().size() << std::endl;
+
+                    // Print individual hit positions
+                    for(size_t h = 0; h < cluster.hitposition().size(); ++h){
+                        const auto& hitpos = cluster.hitposition()[h];
+                        std::cout << "    Hit " << h << ": (" << hitpos.x() << ", "
+                                  << hitpos.y() << ", " << hitpos.z() << ") mm" << std::endl;
+                    }
+                }
+                std::cout << "\n=============================================================================" << std::endl;
             }
         }
     }
